@@ -1,0 +1,19 @@
+# All IDs are fictional. Replace each one or remove that line.
+# The card works with just the type line.
+type: custom:pinewater-card
+weather: weather.example_forecast
+indoor: sensor.example_temperature
+fire_above_f: 70
+truck: person.example_one
+sedan: person.example_two
+garage: cover.example_door
+loft_left: light.example_a
+loft_right: light.example_b
+loft_lower: light.example_c
+ground_left: light.example_d
+ground_right: light.example_e
+entry: light.example_f
+entry_lower: light.example_g
+skylight: light.example_h
+skylight_lower: light.example_i
+lanterns: light.example_j

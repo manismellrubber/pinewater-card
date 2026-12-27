@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pinewater • Playground</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0e1722;
+        color: #fff5df;
+        font: 16px system-ui;
+        display: grid;
+        min-height: 100svh;
+        place-items: center;
+      }
+      main {
+        width: min(96%, 1024px);
+        padding: 20px 0;
+      }
+      header,
+      section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      h1 {
+        font: 32px Georgia;
+        margin: 0;
+      }
+      small {
+        color: #b4c6cf;
+      }
+      section {
+        justify-content: flex-start;
+        margin-top: 14px;
+        gap: 9px;
+      }
+      label,
+      button,
+      select {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        border: 1px solid #34475b;
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: inherit;
+        background: #172536;
+        font: inherit;
+        cursor: pointer;
+      }
+      input {
+        accent-color: #ffce7f;
+      }
+      pinewater-card {
+        margin-top: 16px;
+        display: block;
+        overflow: hidden;
+        border-radius: 12px;
+        aspect-ratio: 16/9;
+        height: auto !important;
+      }
+      button[aria-pressed="true"] {
+        background: #ffce7f;
+        color: #152132;
+      }
+      button:hover,
+      label:hover {
+        border-color: #ffce7f;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Pinewater</h1>
+        <small>Playground · fictional readings</small>
+      </header>
+      <pinewater-card></pinewater-card>
+      <section id="sky" aria-label="Sky">
+        <button data-sun="38">Day</button><button data-sun="3">Sunset</button
+        ><button data-sun="-31">Night</button>
+        <select aria-label="Weather">
+          <option value="sunny">Clear</option>
+          <option value="partlycloudy">Partly cloudy</option>
+          <option value="cloudy">Cloudy</option>
+          <option value="rainy">Rain</option>
+          <option value="snowy">Snow</option>
+          <option value="fog">Fog</option>
+        </select>
+        <label
+          >Indoor °F <input type="range" min="55" max="85" value="74" /><output
+            >74</output
+          ></label
+        >
+      </section>
+      <section id="rooms" aria-label="Mock devices"></section>
+    </main>
+    <script src="dist/pinewater-card.js"></script>
+    <script>
+      // This mock never connects to Home Assistant. Every ID is fictional.
+      const card = document.querySelector("pinewater-card");
+      const entities = {};
+      const config = {
+        type: "custom:pinewater-card",
+        weather: "weather.example",
+        indoor: "sensor.example",
+        fire_above_f: 70,
+      };
+      let elevation = 3;
+      const devices = [
+        ["loft_left", "Loft left", "light", true],
+        ["loft_right", "Loft right", "light", true],
+        ["ground_left", "Kitchen", "light", false],
+        ["ground_right", "Lounge", "light", true],
+        ["entry", "Door", "light", true],
+        ["skylight", "Skylight", "light", false],
+        ["lanterns", "Porch", "light", true],
+        ["truck", "Pickup", "person", true],
+        ["sedan", "Sedan", "person", false],
+        ["garage", "Garage", "cover", false],
+      ];
+      for (const [key, label, domain, on] of devices) {
+        config[key] = domain + ".example_" + key;
+        const wrapper = document.createElement("label"),
+          input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = on;
+        input.id = key;
+        wrapper.append(input, label);
+        document.getElementById("rooms").append(wrapper);
+      }
+      function refresh() {
+        const weather = document.querySelector("select").value;
+        const temp = document.querySelector("input[type=range]").value;
+        document.querySelector("output").value = temp;
+        function put(id, state, attributes = {}) {
+          entities[id] = { entity_id: id, state, attributes };
+        }
+        put(
+          config.weather,
+          weather === "sunny" && elevation < 0 ? "clear-night" : weather,
+          {
+            temperature: weather === "snowy" ? 26 : 58,
+            temperature_unit: "°F",
+          },
+        );
+        put("sun.sun", elevation < 0 ? "below_horizon" : "above_horizon", {
+          elevation,
+        });
+        put(config.indoor, temp, {
+          unit_of_measurement: "°F",
+          device_class: "temperature",
+        });
+        for (const [key, label, domain] of devices) {
+          const on = document.getElementById(key).checked;
+          const states = {
+            light: ["off", "on"],
+            person: ["not_home", "home"],
+            cover: ["closed", "open"],
+          };
+          put(config[key], states[domain][Number(on)], {
+            friendly_name: label,
+            brightness: 225,
+            rgb_color: [255, 166, 74],
+          });
+        }
+        card.hass = {
+          connected: true,
+          states: entities,
+          config: { time_zone: "UTC" },
+        };
+        for (const b of document.querySelectorAll("button"))
+          b.setAttribute("aria-pressed", Number(b.dataset.sun) === elevation);
+      }
+      for (const b of document.querySelectorAll("button"))
+        b.onclick = () => {
+          elevation = Number(b.dataset.sun);
+          refresh();
+        };
+      document.addEventListener("input", refresh);
+      refresh();
+      card.setConfig(config);
+    </script>
+  </body>
+</html>
