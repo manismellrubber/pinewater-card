@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="226" height="52" viewBox="0 0 226 52" role="img" aria-labelledby="title">
+  <title id="title">Buy me a coffee</title>
+  <g shape-rendering="crispEdges">
+    <path fill="#202337" d="M6 0H220V3H223V6H226V46H223V49H220V52H6V49H3V46H0V6H3V3H6Z"/>
+    <path fill="#ce704a" d="M6 3H220V6H223V44H220V49H6V46H3V6H6Z"/>
+    <path fill="#ffca78" d="M6 3H220V6H223V41H220V44H6V41H3V6H6Z"/>
+    <path fill="#ffe4a2" d="M6 3H220V6H6Z"/>
+    <g transform="translate(12 6) scale(2)">
+      <path stroke="#a45644" fill="none" d="M4.5 4V3H3.5V1H4.5V0M8.5 4V3H7.5V1H8.5V0"/>
+      <path fill="#202337" d="M0 5H12V6H15V7H16V11H15V12H12V13H11V14H10V15H2V14H1V13H0ZM12 8V10H14V8Z" fill-rule="evenodd"/>
+      <path fill="#fff2d2" d="M1 6H11V12H10V13H9V14H3V13H2V12H1Z"/>
+      <path fill="#e3a687" d="M9 7H11V12H10V13H9V14H3V13H8V12H9Z"/>
+      <path fill="#523239" d="M2 6H10V7H2Z"/>
+      <path fill="#d94935" d="M3 9H4V8H5V9H6V8H7V9H8V10H7V11H6V12H5V11H4V10H3Z"/>
+      <path fill="#202337" d="M0 15H13V16H12V17H1V16H0Z"/>
+    </g>
+  </g>
+  <text x="55" y="31" fill="#202337" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="17">Buy me a coffee</text>
+</svg>

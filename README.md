@@ -4,7 +4,7 @@
 
 [![Open Pinewater in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=manismellrubber&repository=pinewater-card&category=plugin)
 
-[Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=manismellrubber&repository=pinewater-card&category=plugin) · [Download the playground](https://github.com/manismellrubber/pinewater-card/archive/refs/heads/main.zip) · [How it works](#how-it-works)
+[Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=manismellrubber&repository=pinewater-card&category=plugin) · [Download the playground](https://github.com/manismellrubber/pinewater-card/archive/refs/heads/main.zip) · [How it works](#how-it-works) · [Support Pinewater](#support-pinewater)
 
 ![Animated sunset at Pinewater. A silver car joins a red pickup as the light changes across the cabin and lake.](art/lake.gif)
 
@@ -94,3 +94,9 @@ You can see both parts in [the code](dist/pinewater-card.js). The `readRooms()` 
 The readable JavaScript file in `dist` is the source and the installable card. There’s no build step. The two screenshots and animation come from the offline playground. To run the offline browser checks with Python and Playwright installed, run `python -m playwright install chromium` and then `python tests/check.py`. You can also point `CHROME_BIN` at a local Chrome executable.
 
 The checks use synthetic inputs and cover weather, lighting, temperature boundaries, all four arrival combinations, the visual editor, reconnection, cleanup and offline operation. They do not need access to a home.
+
+## Support Pinewater
+
+If the cabin makes you smile when you walk past your dashboard, you can [buy me a coffee on Ko-fi](https://ko-fi.com/manismellrubber). Tips are optional and help me keep drawing and building.
+
+[![Buy me a coffee on Ko-fi](art/coffee.svg)](https://ko-fi.com/manismellrubber)
