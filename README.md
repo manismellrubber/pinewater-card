@@ -4,7 +4,7 @@
 
 [![Open Pinewater in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=manismellrubber&repository=pinewater-card&category=plugin)
 
-[Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=manismellrubber&repository=pinewater-card&category=plugin) · [Download the playground](https://github.com/manismellrubber/pinewater-card/archive/refs/heads/main.zip) · [How it works in crayon](#how-it-works-in-crayon)
+[Install with HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=manismellrubber&repository=pinewater-card&category=plugin) · [Download the playground](https://github.com/manismellrubber/pinewater-card/archive/refs/heads/main.zip) · [How it works](#how-it-works)
 
 ![Animated sunset at Pinewater. A silver car joins a red pickup as the light changes across the cabin and lake.](art/lake.gif)
 
@@ -71,16 +71,15 @@ For a wall display, use a **Panel** view with Pinewater as the only card. A kios
 
 ![A snowy night in the playground with two parked vehicles, lit windows and smoke rising from the chimney](art/snow.png)
 
-## How it works in crayon
+## How it works
 
-Imagine drawing on graph paper with a box of crayons.
+You choose which light goes with each window. When you turn on a lamp, Home Assistant tells Pinewater that the lamp is on. Pinewater lights up the matching window. If you dim the lamp, the window dims too.
 
-1. **Draw the mountains once.** The paper is 384 squares across and 216 down. The card saves the mountains, trees and cabin so it can reuse them.
-2. **Number the ripples.** Instead of coloring every little wave blue, write a number in each square. Give number 1 a dark blue crayon, number 2 a lighter one, and number 3 a shiny one. Pass the crayons along. The shiny spot moves even though the numbers stay put. That’s palette cycling.
-3. **Read the switches.** Home Assistant hands the card a list of current readings. If the lamp you picked is on, the card colors its window with a little of the lamp’s color and brightness. If a person is home, their car rolls into its space.
-4. **Draw the moving pieces.** The card adds the smoke, fire, weather and reflections. When a reading changes, the next picture uses the new value.
+The same idea works for the rest of the scene. When Home Assistant says someone is home, their vehicle pulls into the driveway. When the indoor temperature rises above the limit you set, the fire appears. These changes only affect the picture.
 
-Want to find the crayons in the code? Open [the card](dist/pinewater-card.js). Search for `landscape()` to see the drawing, `water()` to see the palette, `readRooms()` to see the switches, and `animate()` to see what moves.
+Your browser draws the scene as it runs. To make the lake shimmer, the code keeps the ripples in place and changes their colors in sequence. This technique is called **palette cycling**.
+
+You can see both parts in [the code](dist/pinewater-card.js). The `readRooms()` function checks the lights, and `water()` draws the changing reflections.
 
 ## Privacy and troubleshooting
 
