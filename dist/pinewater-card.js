@@ -6,10 +6,12 @@
 (() => {
   "use strict";
   if (customElements.get("pinewater-card")) return;
+  const DEFAULT_SUN = "sun.sun";
 
   // An empty slot stays unbound. Names describe the drawing, not the user's rooms.
   const fields = [
     ["weather", "Weather", "weather"],
+    ["sun", "Sky lighting", "sun"],
     ["indoor", "Fireplace · indoor temperature", "sensor"],
     ["truck", "Red pickup", "person"],
     ["sedan", "Silver sedan", "person"],
@@ -32,7 +34,8 @@
       this.attachShadow({ mode: "open" });
     }
     setConfig(config) {
-      this.config = { ...config };
+      // Keep the default visible to dashboard filters when an older card is edited.
+      this.config = { sun: DEFAULT_SUN, ...config };
       this.render();
     }
     set hass(value) {
@@ -79,7 +82,7 @@
           label.textContent = title;
           const input = document.createElement("select");
           input.name = key;
-          input.add(new Option("Unassigned", ""));
+          if (key !== "sun") input.add(new Option("Unassigned", ""));
           for (const [id, name] of options)
             if (id.startsWith(domain + "."))
               input.add(new Option(name + " · " + id, id));
@@ -123,7 +126,8 @@
       return document.createElement("pinewater-editor");
     }
     static getStubConfig() {
-      return { fire_above_f: 70 };
+      // Some kiosks forward updates only for entities named in the dashboard.
+      return { sun: DEFAULT_SUN, fire_above_f: 70 };
     }
     constructor() {
       super();
@@ -931,6 +935,10 @@ aside{text-align:right;padding-top:.7cqw}
     }
 
     // Repaint the moving details on top of the cached landscape.
+    // Leftward drift eventually goes negative. Wrap in both directions.
+    function wrapX(x) {
+      return ((x % 410) + 410) % 410 - 8;
+    }
     function animate() {
       water();
       seed = 455;
@@ -1090,13 +1098,9 @@ aside{text-align:right;padding-top:.7cqw}
         ) {
           let speed = winter ? 7 + I(17) : 93 + I(80),
             y = ((I(230) + t * speed) % 230) - 6,
-            x =
-              ((I(410) +
-                410 * 1000 -
-                t * speed * 0.21 +
-                sin(t * 1.5 + i) * (winter ? 4 : 0)) %
-                410) -
-              8;
+            x = wrapX(
+              I(410) - t * speed * 0.21 + sin(t * 1.5 + i) * (winter ? 4 : 0),
+            );
           let v = M(
             out[round(y) * W + round(x)] || ink,
             snow,
@@ -1132,6 +1136,7 @@ aside{text-align:right;padding-top:.7cqw}
 
     // Map drawing positions to optional entity IDs, supplied by the card editor.
     const source = config.weather;
+    const sunId = config.sun || DEFAULT_SUN;
     const bindings = {
       bed1: [config.loft_left],
       bed2: [config.loft_right, config.loft_lower || config.loft_right],
@@ -1258,7 +1263,7 @@ aside{text-align:right;padding-top:.7cqw}
         connected && source?.startsWith("weather.")
           ? ha.states?.[source]
           : null;
-      const sunState = connected ? ha.states?.["sun.sun"] : null;
+      const sunState = connected ? ha.states?.[sunId] : null;
       const z =
         ha?.config?.time_zone ||
         zone ||

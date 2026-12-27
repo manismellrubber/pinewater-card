@@ -42,10 +42,11 @@ Download [pinewater-card.js](https://raw.githubusercontent.com/manismellrubber/p
 
 ### A small first setup
 
-The visual editor is enough. If you prefer YAML, replace these made-up IDs with your own or start with only the first line.
+The visual editor is enough. If you prefer YAML, keep the built-in sun and replace the example IDs with your own. The card also works with just the first line.
 
 ```yaml
 type: custom:pinewater-card
+sun: sun.sun
 weather: weather.example_forecast
 ground_right: light.example_lamp
 indoor: sensor.example_temperature
@@ -55,6 +56,8 @@ sedan: person.example_two
 ```
 
 [Full example with every slot](example.yaml)
+
+**If your clock advances but the sky stays bright**, check whether your kiosk filters dashboard updates. New cards include the sun explicitly. For an existing card, add `sun: sun.sun` to the card YAML and save it. If you renamed that entity, choose it under **Sky lighting** in the editor. This lets the kiosk keep its filter on and still send changes in the sun’s position.
 
 | Picture | What you choose |
 | --- | --- |

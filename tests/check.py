@@ -5,8 +5,41 @@ import os
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+
+
+def check_weather_motion(browser):
+    # Advance only the initial elapsed seconds. The renderer caps each frame's
+    # delta, so jumping the browser clock alone cannot simulate days of uptime.
+    source = (root / 'dist/pinewater-card.js').read_text()
+    assert source.count('t = 0,') == 1, 'Update the elapsed-time test hook'
+    scene = browser.new_page()
+    scene.route('**/*', lambda route: route.abort())
+    scene.add_script_tag(content=source.replace('t = 0,', 't = window.elapsed,'))
+    for weather, hours in [('rainy', 6), ('pouring', 24), ('snowy', 80)]:
+        changed = scene.evaluate("""([weather, hours]) => {
+          window.elapsed = hours * 3600;
+          let draw;
+          window.requestAnimationFrame = fn => { draw = fn; return 1; };
+          const card = document.createElement('pinewater-card');
+          card.hass = {connected: true, states: {'weather.test': {state: weather}}};
+          card.setConfig({type: 'custom:pinewater-card', weather: 'weather.test'});
+          document.body.append(card);
+          const ctx = card.shadowRoot.querySelector('canvas').getContext('2d');
+          // Only precipitation moves here, away from smoke, vehicles and water.
+          const sky = () => new Uint32Array(ctx.getImageData(0, 0, 220, 80).data.buffer);
+          draw(1000);
+          const before = sky();
+          draw(1160);
+          card.remove();
+          return sky().filter((pixel, i) => pixel !== before[i]).length;
+        }""", [weather, hours])
+        assert changed > 20, (weather, hours, changed)
+    scene.close()
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROME_BIN') or None)
+    check_weather_motion(browser)
     page = browser.new_page(viewport={'width': 1024, 'height': 820})
     errors, traffic = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -31,6 +64,28 @@ with sync_playwright() as pw:
         assert color(x,y)[0] > dark[0]+40, (key,dark,color(x,y))
     assert page.locator('#clock').inner_text() == '6:42'
     assert page.locator('#health').inner_text() == ''
+    assert page.evaluate("customElements.get('pinewater-card').getStubConfig().sun") == 'sun.sun'
+    assert 'sun: sun.sun' in (root / 'example.yaml').read_text().splitlines()
+    # Keep the clock, weather and horizon state fixed. Only elevation changes.
+    # Wait for real updates here, without synthesizing visibilitychange.
+    for sun in [None, 'sun.alternate']:
+        page.evaluate("""id => {
+          const cfg = {...config};
+          if (id) cfg.sun = id;
+          else delete cfg.sun;
+          card.setConfig(cfg);
+        }""", sun)
+        for elevation in [38, 3]:
+            page.evaluate("""([id, elevation]) => {
+              const state = {entity_id: id, state: 'above_horizon', attributes: {elevation}};
+              card.hass = {...card.ha, states: {...card.ha.states, [id]: state}};
+            }""", [sun or 'sun.sun', elevation])
+            page.wait_for_function("""day => {
+              const ctx = card.shadowRoot.querySelector('canvas').getContext('2d');
+              const green = ctx.getImageData(160, 0, 1, 1).data[1];
+              return day ? green > 110 : green > 0 && green < 95;
+            }""", arg=elevation == 38, timeout=2500)
+    page.evaluate('card.setConfig(config); refresh()')
     for args in [('loft_left',235,90),('loft_right',246,92),('ground_left',222,109),
                  ('ground_right',257,109),('skylight',277,94),('entry',239,108),('lanterns',193,117)]:
         lamp(*args)
@@ -65,6 +120,7 @@ with sync_playwright() as pw:
     }""")
     page.locator('pinewater-editor select[name=truck]').select_option('person.example_truck')
     assert page.evaluate('card.config.truck')=='person.example_truck'
+    assert page.evaluate('card.config.sun') == 'sun.sun'
     page.locator('pinewater-editor select[name=truck]').select_option('')
     assert page.evaluate('card.config.truck') is None
     sync()
@@ -75,4 +131,4 @@ with sync_playwright() as pw:
     assert not traffic, traffic
     assert not errors, errors
     browser.close()
-    print('PASS. Lights, temperature, weather, both vehicles, connection, editor, cleanup and offline operation.')
+    print('PASS. Long-running rain and snow, live sun, lights, temperature, weather, both vehicles, connection, editor, cleanup and offline operation.')

@@ -1,6 +1,7 @@
-# All IDs are fictional. Replace each one or remove that line.
+# Keep the built-in sun. Replace the fictional IDs or remove those lines.
 # The card works with just the type line.
 type: custom:pinewater-card
+sun: sun.sun
 weather: weather.example_forecast
 indoor: sensor.example_temperature
 fire_above_f: 70
